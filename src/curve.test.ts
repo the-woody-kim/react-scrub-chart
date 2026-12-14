@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { areaPath, domainOf, indexAt, smoothPath } from "./curve";
+
+describe("smoothPath", () => {
+  it("is empty for no points and a move for one", () => {
+    expect(smoothPath([])).toBe("");
+    expect(smoothPath([[3, 4]])).toBe("M 3 4");
+  });
+
+  it("passes through every point", () => {
+    const points = [[0, 10], [50, 0], [100, 30], [150, 5]] as const;
+    const ends = smoothPath(points).match(/(-?[\d.]+ -?[\d.]+)(?= C|$)/g);
+    expect(ends).toEqual(["0 10", "50 0", "100 30", "150 5"]);
+  });
+
+  it("draws a straight line through collinear points", () => {
+    expect(smoothPath([[0, 0], [10, 10], [20, 20]])).toBe(
+      "M 0 0 C 1.67 1.67 6.67 6.67 10 10 C 13.33 13.33 18.33 18.33 20 20",
+    );
+  });
+});
+
+describe("areaPath", () => {
+  it("closes the line down to the baseline", () => {
+    expect(areaPath("M 0 5 L 10 2", [[0, 5], [10, 2]], 20)).toBe("M 0 5 L 10 2 L 10 20 L 0 20 Z");
+  });
+});
+
+describe("indexAt", () => {
+  it("rounds to the nearest point and clamps outside the plot", () => {
+    expect(indexAt(0, 5)).toBe(0);
+    expect(indexAt(0.6, 5)).toBe(2);
+    expect(indexAt(0.63, 5)).toBe(3);
+    expect(indexAt(-1, 5)).toBe(0);
+    expect(indexAt(2, 5)).toBe(4);
+    expect(indexAt(0.5, 1)).toBe(0);
+  });
+});
+
+describe("domainOf", () => {
+  it("starts at zero unless the data dips below it", () => {
+    expect(domainOf([4, 9, 2])).toEqual([0, 9]);
+    expect(domainOf([-3, 6])).toEqual([-3, 6]);
+  });
+
+  it("never returns an empty range", () => {
+    expect(domainOf([])).toEqual([0, 1]);
+    expect(domainOf([0, 0])).toEqual([0, 1]);
+  });
+});

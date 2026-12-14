@@ -1,0 +1,59 @@
+/* react-scrub-chart. Theme it by overriding the custom properties on .scrub-chart or an ancestor. */
+.scrub-chart {
+  --scrub-ink: #18181b;
+  --scrub-muted: #71717a;
+  --scrub-guide: #e4e4e7;
+  --scrub-surface: #ffffff;
+  --scrub-series-1: #2563eb;
+  --scrub-series-2: #a1a1aa;
+  --scrub-series-3: #16a34a;
+  --scrub-series-4: #ea580c;
+  margin: 0;
+  color: var(--scrub-ink);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .scrub-chart {
+    --scrub-ink: #f4f4f5;
+    --scrub-muted: #a1a1aa;
+    --scrub-guide: #3f3f46;
+    --scrub-surface: #18181b;
+    --scrub-series-1: #60a5fa;
+    --scrub-series-2: #71717a;
+  }
+}
+.scrub-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.scrub-head strong { font-weight: 600; }
+.scrub-head span { color: var(--scrub-muted); }
+.scrub-readout { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 16px; }
+.scrub-readout div { display: grid; gap: 2px; }
+.scrub-readout dt { display: flex; align-items: center; gap: 6px; color: var(--scrub-muted); }
+.scrub-readout dt i { width: 8px; height: 8px; border-radius: 2px; background: var(--series-color); }
+.scrub-readout dd { margin: 0; font-size: 20px; font-weight: 500; }
+.scrub-plot { position: relative; touch-action: pan-y; cursor: crosshair; outline: none; border-radius: 4px; }
+.scrub-plot:focus-visible { box-shadow: 0 0 0 2px var(--scrub-surface), 0 0 0 4px var(--scrub-series-1); }
+.scrub-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scrub-plot line, .scrub-plot path { vector-effect: non-scaling-stroke; }
+.scrub-guide { stroke: var(--scrub-guide); stroke-dasharray: 2 4; }
+.scrub-marker { stroke: var(--scrub-guide); transition: stroke 150ms ease; }
+.scrub-marker[data-on] { stroke: var(--marker-color, var(--scrub-ink)); stroke-dasharray: 3 3; }
+.scrub-area { fill: color-mix(in srgb, var(--series-color) 10%, transparent); }
+.scrub-line { fill: none; stroke: var(--series-color); stroke-width: 2; stroke-linejoin: round; }
+.scrub-cursor { stroke: var(--scrub-muted); }
+.scrub-dot {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%; translate: -50% -50%;
+  background: var(--series-color); box-shadow: 0 0 0 2px var(--scrub-surface); pointer-events: none;
+}
+.scrub-tag {
+  position: absolute; bottom: 6px; translate: 8px 0; padding: 2px 8px; border-radius: 4px;
+  background: var(--marker-color, var(--scrub-ink)); color: var(--scrub-surface);
+  font-size: 12px; white-space: nowrap; pointer-events: none;
+}
+.scrub-tag[data-edge="end"] { translate: calc(-100% - 8px) 0; }
+.scrub-ticks { position: relative; height: 16px; margin-top: 8px; font-size: 11px; color: var(--scrub-muted); }
+.scrub-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; }
+.scrub-ticks span:first-child { translate: 0 0; }
+.scrub-ticks span:last-child { translate: -100% 0; }
+.scrub-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .scrub-marker { transition: none; } }
