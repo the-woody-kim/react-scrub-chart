@@ -1,4 +1,4 @@
-export { ScrubChart } from "./ScrubChart";
-export type { ScrubChartProps, ScrubSeries, ScrubMarker } from "./ScrubChart";
-export { smoothPath, areaPath, indexAt, domainOf } from "./curve";
-export type { Point } from "./curve";
+export { ScrubChart } from "./ScrubChart.js";
+export type { ScrubChartProps, ScrubSeries, ScrubMarker } from "./ScrubChart.js";
+export { smoothPath, areaPath, indexAt, domainOf } from "./curve.js";
+export type { Point } from "./curve.js";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaPath, domainOf, indexAt, smoothPath } from "./curve";
+import { areaPath, domainOf, indexAt, smoothPath } from "./curve.js";
 
 describe("smoothPath", () => {
   it("is empty for no points and a move for one", () => {

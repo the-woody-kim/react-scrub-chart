@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { areaPath, domainOf, indexAt, smoothPath, type Point } from "./curve";
+import { areaPath, domainOf, indexAt, smoothPath, type Point } from "./curve.js";
 
 export type ScrubSeries = {
   id: string;
