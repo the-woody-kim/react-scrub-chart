@@ -55,5 +55,4 @@
 .scrub-ticks span { position: absolute; translate: -50% 0; white-space: nowrap; }
 .scrub-ticks span:first-child { translate: 0 0; }
 .scrub-ticks span:last-child { translate: -100% 0; }
-.scrub-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .scrub-marker { transition: none; } }

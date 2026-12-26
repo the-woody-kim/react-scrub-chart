@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { areaPath, domainOf, indexAt, smoothPath } from "./curve.js";
+import { areaPath, domainOf, indexAt, indexForKey, smoothPath } from "./curve.js";
 
 describe("smoothPath", () => {
   it("is empty for no points and a move for one", () => {
@@ -46,5 +46,28 @@ describe("domainOf", () => {
   it("never returns an empty range", () => {
     expect(domainOf([])).toEqual([0, 1]);
     expect(domainOf([0, 0])).toEqual([0, 1]);
+  });
+});
+
+describe("indexForKey", () => {
+  it("steps forward and back, and stops at the ends", () => {
+    expect(indexForKey("ArrowRight", 2, 5)).toBe(3);
+    expect(indexForKey("ArrowUp", 2, 5)).toBe(3);
+    expect(indexForKey("ArrowLeft", 2, 5)).toBe(1);
+    expect(indexForKey("ArrowDown", 2, 5)).toBe(1);
+    expect(indexForKey("ArrowRight", 4, 5)).toBe(4);
+    expect(indexForKey("ArrowLeft", 0, 5)).toBe(0);
+  });
+
+  it("jumps a tenth with Shift, and at least one point", () => {
+    expect(indexForKey("ArrowRight", 0, 50, true)).toBe(5);
+    expect(indexForKey("ArrowRight", 0, 4, true)).toBe(1);
+  });
+
+  it("handles Home, End and Escape, and ignores other keys", () => {
+    expect(indexForKey("Home", 3, 5)).toBe(0);
+    expect(indexForKey("End", 1, 5)).toBe(4);
+    expect(indexForKey("Escape", 1, 5)).toBeNull();
+    expect(indexForKey("a", 1, 5)).toBeUndefined();
   });
 });

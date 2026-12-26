@@ -39,6 +39,31 @@ export function indexAt(fraction: number, count: number): number {
 }
 
 /**
+ * Where a key press lands, or `undefined` for a key the chart doesn't use.
+ * Follows the slider pattern: right and up go forward, left and down go back.
+ * Shift moves a tenth of the chart, and Escape (`null`) lets go.
+ */
+export function indexForKey(key: string, at: number, count: number, shift = false): number | null | undefined {
+  const step = shift ? Math.max(1, Math.round(count / 10)) : 1;
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowUp":
+      return Math.min(count - 1, at + step);
+    case "ArrowLeft":
+    case "ArrowDown":
+      return Math.max(0, at - step);
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    case "Escape":
+      return null;
+    default:
+      return undefined;
+  }
+}
+
+/**
  * A y-domain that holds every value. It starts at zero unless the data goes
  * below it, and the top is the largest value, so the chart never hides a peak.
  */

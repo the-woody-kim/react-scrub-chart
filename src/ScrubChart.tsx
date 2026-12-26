@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { areaPath, domainOf, indexAt, smoothPath, type Point } from "./curve.js";
+import { areaPath, domainOf, indexAt, indexForKey, smoothPath, type Point } from "./curve.js";
 
 export type ScrubSeries = {
   id: string;
@@ -56,6 +56,7 @@ const plain = (value: number) => String(Math.round(value * 10) / 10);
  * A line chart you read by dragging across it. Each series' value at the
  * scrubber shows in the readout, and markers name what happened at an index.
  * Pointer, touch and keyboard (arrow keys, Home, End, Escape) all scrub.
+ * To assistive tech it's a slider over the points that speaks their values.
  */
 export function ScrubChart({
   series,
@@ -76,7 +77,6 @@ export function ScrubChart({
   const [index, setIndex] = useState<number | null>(null);
   // Read by the key handler, so two presses inside one frame both see the latest index.
   const current = useRef<number | null>(null);
-  const [fromKeyboard, setFromKeyboard] = useState(false);
   const titleId = useId();
 
   const count = Math.max(0, ...series.map((s) => s.values.length));
@@ -103,10 +103,11 @@ export function ScrubChart({
   const tickIndices = ticks ?? (count > 1 ? [0, count - 1] : []);
   const marker = index === null ? undefined : markers.find((m) => m.index === index);
 
-  const scrub = (next: number | null, keyboard = false) => {
+  const scrub = (next: number | null) => {
+    // A pointer moves many times within one point. Only a new point counts.
+    if (next === current.current) return;
     current.current = next;
     setIndex(next);
-    setFromKeyboard(keyboard);
     onScrub?.(next);
   };
 
@@ -118,28 +119,22 @@ export function ScrubChart({
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     if (count === 0) return;
-    const step = e.shiftKey ? Math.max(1, Math.round(count / 10)) : 1;
-    const at = current.current ?? (e.key === "ArrowLeft" ? count : -1);
-    const next =
-      e.key === "ArrowRight" ? Math.min(count - 1, at + step)
-      : e.key === "ArrowLeft" ? Math.max(0, at - step)
-      : e.key === "Home" ? 0
-      : e.key === "End" ? count - 1
-      : e.key === "Escape" ? null
-      : undefined;
+    // At rest the readout shows the last point, so that's where the keys start.
+    const next = indexForKey(e.key, current.current ?? count - 1, count, e.shiftKey);
     if (next === undefined) return;
     e.preventDefault();
-    scrub(next, true);
+    scrub(next);
   };
 
-  const valueAt = (s: ScrubSeries) => s.values[index ?? s.values.length - 1];
+  // A series can be empty, or shorter than the others.
+  const read = (s: ScrubSeries, missing: string) => {
+    const value = s.values[index ?? s.values.length - 1];
+    return value === undefined ? missing : format(value);
+  };
   const header = index === null ? restLabel : labels?.[index];
-  const announce =
-    fromKeyboard && index !== null
-      ? [labels?.[index], ...series.map((s) => `${s.label} ${format(s.values[index])}`), marker?.label]
-          .filter(Boolean)
-          .join(", ")
-      : "";
+  const spoken = [header, ...series.map((s) => `${s.label} ${read(s, "no data")}`), marker?.label]
+    .filter(Boolean)
+    .join(", ");
   const left = (i: number) => `${(x(i) / W) * 100}%`;
 
   return (
@@ -154,7 +149,7 @@ export function ScrubChart({
         {drawn.map((s) => (
           <div key={s.id} style={s.style}>
             <dt><i aria-hidden="true" />{s.label}</dt>
-            <dd>{format(valueAt(s))}</dd>
+            <dd>{read(s, "–")}</dd>
           </div>
         ))}
       </dl>
@@ -162,8 +157,13 @@ export function ScrubChart({
         ref={plot}
         className="scrub-plot"
         style={{ height }}
+        role="slider"
         tabIndex={0}
-        aria-label={`${title ? `${title}. ` : ""}Use the arrow keys to read values.`}
+        aria-label={title ?? "Chart"}
+        aria-valuemin={0}
+        aria-valuemax={Math.max(0, count - 1)}
+        aria-valuenow={index ?? Math.max(0, count - 1)}
+        aria-valuetext={spoken}
         onPointerDown={track}
         onPointerMove={track}
         onPointerLeave={() => scrub(null)}
@@ -210,7 +210,6 @@ export function ScrubChart({
           {tickIndices.map((i) => <span key={i} style={{ left: left(i) }}>{labels?.[i] ?? i}</span>)}
         </div>
       )}
-      <span className="scrub-live" aria-live="polite">{announce}</span>
     </figure>
   );
 }
