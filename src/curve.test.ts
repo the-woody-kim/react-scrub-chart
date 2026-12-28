@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { areaPath, domainOf, indexAt, indexForKey, smoothPath } from "./curve.js";
+import { areaPath, domainOf, indexAt, indexForKey, smoothPath, type Point } from "./curve.js";
+
+/** How far the drawn curve strays above or below the two points it joins, at worst. */
+function overshoot(points: Point[]): number {
+  const n = smoothPath(points).match(/-?[\d.]+/g)!.map(Number);
+  let worst = 0;
+  for (let i = 1; i < points.length; i++) {
+    const at = 2 + (i - 1) * 6;
+    const [y1, a, b, y2] = [n[at - 1], n[at + 1], n[at + 3], n[at + 5]];
+    for (let t = 0; t <= 1; t += 0.01) {
+      const u = 1 - t;
+      const y = u ** 3 * y1 + 3 * u * u * t * a + 3 * u * t * t * b + t ** 3 * y2;
+      worst = Math.max(worst, Math.min(y1, y2) - y, y - Math.max(y1, y2));
+    }
+  }
+  return worst;
+}
 
 describe("smoothPath", () => {
   it("is empty for no points and a move for one", () => {
@@ -15,8 +31,19 @@ describe("smoothPath", () => {
 
   it("draws a straight line through collinear points", () => {
     expect(smoothPath([[0, 0], [10, 10], [20, 20]])).toBe(
-      "M 0 0 C 1.67 1.67 6.67 6.67 10 10 C 13.33 13.33 18.33 18.33 20 20",
+      "M 0 0 C 3.33 3.33 6.67 6.67 10 10 C 13.33 13.33 16.67 16.67 20 20",
     );
+    expect(smoothPath([[0, 0], [30, 30]])).toBe("M 0 0 C 10 10 20 20 30 30");
+  });
+
+  it.each<[string, Point[]]>([
+    ["a step", [[0, 0], [10, 0], [20, 100], [30, 100]]],
+    ["a spike", [[0, 0], [10, 0], [20, 100], [30, 0], [40, 0]]],
+    ["a zigzag below zero", [[0, 40], [10, -65], [20, 30], [30, -70], [40, 25]]],
+    ["uneven spacing", [[0, 0], [1, 2], [60, 100], [61, 100], [90, 7]]],
+    ["two points at the same x", [[0, 0], [10, 5], [10, 50], [20, 50]]],
+  ])("stays between the two points it joins: %s", (_, points) => {
+    expect(overshoot(points)).toBeLessThan(0.01);
   });
 });
 

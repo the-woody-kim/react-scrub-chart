@@ -3,22 +3,41 @@ export type Point = readonly [x: number, y: number];
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * An SVG path through every point, smoothed as a Catmull-Rom spline and written
- * as cubic Béziers. The curve passes through each point exactly, so a value read
- * off the line is the value in the data. The two ends reuse their own point as
- * the missing neighbour, which keeps the curve from overshooting at the edges.
+ * The curve's slope at each point, by the Fritsch-Carlson method (d3 calls the
+ * result `curveMonotoneX`). It's level at a peak, at a dip and beside a flat
+ * stretch, and never steep enough to swing past the next point.
+ */
+function slopesAt(points: readonly Point[]): number[] {
+  const end = points.length - 1;
+  const widths = points.slice(1).map(([x], i) => x - points[i][0]);
+  const rises = points.slice(1).map(([, y], i) => (widths[i] ? (y - points[i][1]) / widths[i] : 0));
+  if (end < 2) return points.map(() => rises[0] ?? 0);
+  const slopes = points.map((_, i) => {
+    const [before, after] = [rises[i - 1], rises[i]];
+    if (i === 0 || i === end || before * after <= 0) return 0;
+    const mean = (before * widths[i] + after * widths[i - 1]) / (widths[i - 1] + widths[i]);
+    return Math.sign(before) * Math.min(2 * Math.abs(before), 2 * Math.abs(after), Math.abs(mean));
+  });
+  slopes[0] = (3 * rises[0] - slopes[1]) / 2;
+  slopes[end] = (3 * rises[end - 1] - slopes[end - 1]) / 2;
+  return slopes;
+}
+
+/**
+ * An SVG path through every point, left to right, smoothed as a monotone cubic
+ * spline and written as cubic Béziers. Between two points the curve never goes
+ * above the higher one or below the lower one, so it can't draw a peak or a dip
+ * that isn't in the data.
  */
 export function smoothPath(points: readonly Point[]): string {
   if (points.length === 0) return "";
-  const [first, ...rest] = points;
-  let d = `M ${round(first[0])} ${round(first[1])}`;
-  if (rest.length === 0) return d;
+  const slopes = slopesAt(points);
+  let d = `M ${round(points[0][0])} ${round(points[0][1])}`;
   for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 2] ?? points[i - 1];
     const [x1, y1] = points[i - 1];
     const [x2, y2] = points[i];
-    const [x3, y3] = points[i + 1] ?? points[i];
-    d += ` C ${round(x1 + (x2 - x0) / 6)} ${round(y1 + (y2 - y0) / 6)} ${round(x2 - (x3 - x1) / 6)} ${round(y2 - (y3 - y1) / 6)} ${round(x2)} ${round(y2)}`;
+    const third = (x2 - x1) / 3;
+    d += ` C ${round(x1 + third)} ${round(y1 + slopes[i - 1] * third)} ${round(x2 - third)} ${round(y2 - slopes[i] * third)} ${round(x2)} ${round(y2)}`;
   }
   return d;
 }
