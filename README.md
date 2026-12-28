@@ -66,18 +66,27 @@ export function Temperature() {
 
 ### Theming
 
-Override the custom properties on `.scrub-chart` or on any ancestor:
+Set any of these on `.scrub-chart` or on any ancestor. To make the chart follow your own theme, point them at your tokens on the element that switches it:
 
 ```css
-.scrub-chart {
-  --scrub-ink: #18181b;
-  --scrub-muted: #71717a;
-  --scrub-guide: #e4e4e7;
-  --scrub-surface: #ffffff;   /* ring around the dots, text on tags */
-  --scrub-series-1: #2563eb;  /* used when a series has no color */
-  --scrub-series-2: #a1a1aa;
+:root {
+  --scrub-ink: var(--text);
+  --scrub-surface: var(--background);
 }
 ```
+
+| Property | Light | Dark | |
+|---|---|---|---|
+| `--scrub-ink` | `#18181b` | `#f4f4f5` | Text, and markers with no `color` |
+| `--scrub-muted` | `#71717a` | `#a1a1aa` | Labels, ticks and the scrub line |
+| `--scrub-guide` | `#e4e4e7` | `#3f3f46` | Guide lines, and markers at rest |
+| `--scrub-surface` | `#ffffff` | `#18181b` | Ring around the dots, text on tags |
+| `--scrub-series-1` | `#2563eb` | `#60a5fa` | First series with no `color`, and the focus ring |
+| `--scrub-series-2` | `#a1a1aa` | `#71717a` | Second series |
+| `--scrub-series-3` | `#16a34a` | `#16a34a` | Third series |
+| `--scrub-series-4` | `#ea580c` | `#ea580c` | Fourth series, then it starts again |
+
+These defaults follow the operating system. If your app has its own light and dark switch, set the first six, so the chart follows your switch instead.
 
 ### Path helpers
 

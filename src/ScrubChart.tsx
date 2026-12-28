@@ -93,7 +93,7 @@ export function ScrubChart({
           ...s,
           line,
           fill: areaPath(line, points, y(Math.max(lo, Math.min(hi, 0)))),
-          style: { "--series-color": s.color ?? `var(--scrub-series-${(n % 4) + 1})` } as CSSProperties,
+          style: { "--series-color": s.color ?? `var(--_series-${(n % 4) + 1})` } as CSSProperties,
         };
       }),
     [series, x, y, lo, hi],
