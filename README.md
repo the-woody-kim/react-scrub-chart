@@ -6,9 +6,10 @@ A scrubbable SVG line chart for **React**, written in **TypeScript**. Drag, hove
 
 ![Dragging across a two-series temperature chart: the readout and the dots follow the cursor, and a Sunrise tag appears at its marker](docs/demo.gif)
 
-- **No chart library.** It's one React component and about 50 lines of path math. About 3 kB of JS gzipped, plus 1 kB of CSS.
-- **Pointer, touch and keyboard.** Arrow keys move one point at a time, Shift moves a tenth of the chart, Home and End jump to the ends, and Escape clears. A screen reader hears the values the keys land on.
-- **Smooth, but honest.** A Catmull-Rom spline passes through every point, so the line never draws a value the data doesn't have.
+- **No chart library.** It's one React component and about 65 lines of path math. About 3 kB of JS gzipped, plus 1 kB of CSS.
+- **Pointer, touch and keyboard.** Arrow keys move one point at a time from the last value, Shift moves a tenth of the chart, Home and End jump to the ends, and Escape clears. Screen readers get a slider that speaks each point's label and values.
+- **Uneven data.** A series that is empty or shorter than the others shows "–" where it has no value.
+- **Smooth, without false peaks.** The curve passes through every point. Between two points it never goes above the higher one or below the lower one. The shape in between is still a guess, so the readout only ever shows your data.
 - **Markers.** Tag an index ("Sunrise", "Deploy", "Price change") and the tag shows when the scrubber reaches it.
 - **Themed with CSS custom properties.** Light and dark out of the box, and the stroke width holds at any width.
 
@@ -61,7 +62,7 @@ export function Temperature() {
 | `format` | `(value) => string` | one decimal | Formats the readout. |
 | `height` | `number` | `160` | Plot height in px. The width follows the container. |
 | `area` | `boolean` | `true` | Fill under each line. |
-| `onScrub` | `(index \| null) => void` | | Called as the scrubber moves, and with `null` when it leaves. |
+| `onScrub` | `(index \| null) => void` | | Called when the scrubber reaches a new point, and with `null` when it leaves. |
 
 ### Theming
 
